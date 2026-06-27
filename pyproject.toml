@@ -1,0 +1,19 @@
+[project]
+name = "seasalt"
+version = "0.1.0"
+description = "A radial velocity estimator for SALT spectra"
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = [
+    "astropy>=7.2.0",
+    "astroquery>=0.4.11",
+    "barycorrpy>=0.4.4",
+    "ipykernel>=7.2.0",
+    "matplotlib>=3.10.8",
+    "pandas>=3.0.3",
+    "polars>=1.40.1",
+    "pyastronomy>=0.25.0",
+    "pydl>=1.0.1",
+    "pytest>=9.0.3",
+    "specutils>=2.3.0",
+]
