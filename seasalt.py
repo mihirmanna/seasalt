@@ -248,14 +248,14 @@ def slice_and_flatten_spectrum(
     :return: The wavelength slice and the flattened spectrum
     """
 
+    s = keplersplinev2(wavelength, flux, bkspace=bkspace)
+    flat_flux = flux / s
+
     mask = (wavelength >= min_wl) & (wavelength <= max_wl)
     wl_slice = wavelength[mask]
-    flux_slice = flux[mask]
+    flux_slice = flat_flux[mask]
 
-    s = keplersplinev2(wl_slice, flux_slice, bkspace=bkspace)
-    flat_flux = flux_slice / s
-
-    return wl_slice, flat_flux
+    return wl_slice, flux_slice
 
 
 def compute_segment_rv(
