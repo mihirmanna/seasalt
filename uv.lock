@@ -1322,7 +1322,7 @@ wheels = [
 
 [[package]]
 name = "specutils"
-version = "2.3.0"
+version = "2.4.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "asdf" },
@@ -1333,9 +1333,9 @@ dependencies = [
     { name = "numpy" },
     { name = "scipy" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/61/62/44759c8b7f3235b56c32fecda5d6a6511a63c11eb385f4d49db01fcd52c2/specutils-2.3.0.tar.gz", hash = "sha256:f7986afd835b38b83fd510e9022ce41e576785b48bb83fe3759dedcbf9bcff8f", size = 6948640, upload-time = "2026-02-03T18:25:26.235Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/3b/9a/289d4801be98d932b4240a48741eef3a7e99f1a47fa659e6932bc788e12b/specutils-2.4.0.tar.gz", hash = "sha256:dbe2ac787cbee92d75d705bf93c3695578fd0505fae619c59e0f4ca0a6d4508c", size = 6952318, upload-time = "2026-06-01T12:45:06.095Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/b9/fb/f164f5be31a8b5aeb60caee06b11c1aaa6fb325323d1b90f68706f289840/specutils-2.3.0-py3-none-any.whl", hash = "sha256:d29f3aeb8d1daa579660589b6728ea4da4bcfe5cd4f619a49f11feb5836fc396", size = 4946915, upload-time = "2026-02-03T18:25:23.942Z" },
+    { url = "https://files.pythonhosted.org/packages/86/03/ae9b4b36a9a630a0b6b25493d2164708981474b50f5bdf21f2c6884cb8dd/specutils-2.4.0-py3-none-any.whl", hash = "sha256:978561edc8611e4271223a4853e16b6378c160bbe27c5b2d6bf7645ce5c8b0a6", size = 4950146, upload-time = "2026-06-01T12:45:04.355Z" },
 ]
 
 [[package]]
