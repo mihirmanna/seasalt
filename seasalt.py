@@ -7,6 +7,7 @@ from astropy.io import fits
 from astroquery.gaia import Gaia
 from PyAstronomy import pyasl
 from specutils import Spectrum
+from specutils.manipulation import FluxConservingResampler
 
 from keplersplinev2 import keplersplinev2
 
@@ -163,12 +164,6 @@ def salt_rv(
     )[0][0] * (u.m / u.s)
     print(f"BC correction: {bc_vel.to('km/s'):.3f}")  # FIXME: Printing for debug
 
-    # Calculate template wavelength and (normalized) flux arrays
-    template_wl = template[1].data.wavelength
-    template_flux = template[1].data.flux / np.nanmedian(
-        template[1].data.flux
-    )  # Normalize to improve CCF fitting
-
     # Calculate target flux and wavelength arrays
     target_wcs = fits_wcs.WCS(
         header={
@@ -185,6 +180,18 @@ def salt_rv(
     # Barycentric correction
     target_wl = np.array(target_wl) * (1 + bc_vel / const.c)
 
+    # Calculate template wavelength and (normalized) flux arrays
+    template_wl = template[1].data.wavelength
+    template_flux = template[1].data.flux / np.nanmedian(
+        template[1].data.flux
+    )  # Normalize to improve CCF fitting
+    template_spec1D = Spectrum(flux=(template_flux * u.Jy), spectral_axis=(template_wl * u.AA))
+
+    # Re-sample template spectrum to match target wavelength grid
+    template_resampled = FluxConservingResampler()(template_spec1D, target_wl * u.AA)
+    rebinned_wl = template_resampled.spectral_axis.value
+    rebinned_flux = template_resampled.flux.value
+
     # Collect CCF results in loop over each wavelength segment
     segment_results = []
     # FIXME: target_slices and template_slices are just for debug right now
@@ -198,7 +205,7 @@ def salt_rv(
         # Slice + flatten spectra
         target_slice = slice_and_flatten_spectrum(target_wl, target_flux, wl_i, wl_f)
         template_slice = slice_and_flatten_spectrum(
-            template_wl, template_flux, wl_i, wl_f
+            rebinned_wl, rebinned_flux, wl_i, wl_f
         )
         # FIXME: target_slices and template_slices are just for debug right now
         target_slices.append(target_slice)
