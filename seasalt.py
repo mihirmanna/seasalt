@@ -153,9 +153,8 @@ def salt_rv(
 
     # Obtain Gaia database values and compute barycentric correction
     gaia_record = query_gaia(DR3_id)
-    JD = float(target[0].header["JD"])
     bc_vel = bc.get_BC_vel(
-        JDUTC=JD,
+        JDUTC=target_header["JD"],
         ra=gaia_record["ra"],
         dec=gaia_record["dec"],
         lat=target_header["SITELAT"],
