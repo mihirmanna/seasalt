@@ -185,7 +185,9 @@ def salt_rv(
     template_flux = template[1].data.flux / np.nanmedian(
         template[1].data.flux
     )  # Normalize to improve CCF fitting
-    template_spec1D = Spectrum(flux=(template_flux * u.Jy), spectral_axis=(template_wl * u.AA))
+    template_spec1D = Spectrum(
+        flux=(template_flux * u.Jy), spectral_axis=(template_wl * u.AA)
+    )
 
     # Re-sample template spectrum to match target wavelength grid
     template_resampled = FluxConservingResampler()(template_spec1D, target_wl * u.AA)
@@ -194,7 +196,6 @@ def salt_rv(
 
     # Collect CCF results in loop over each wavelength segment
     segment_results = []
-    # FIXME: target_slices and template_slices are just for debug right now
     target_slices = []
     template_slices = []
     for i in range(config["split"]):
@@ -207,7 +208,6 @@ def salt_rv(
         template_slice = slice_and_flatten_spectrum(
             rebinned_wl, rebinned_flux, wl_i, wl_f
         )
-        # FIXME: target_slices and template_slices are just for debug right now
         target_slices.append(target_slice)
         template_slices.append(template_slice)
 
@@ -215,7 +215,24 @@ def salt_rv(
         result = compute_segment_rv(*target_slice, *template_slice, config)
         segment_results.append(result)
 
-    # TODO: Combine segment results
+    # Combine segment RVs using a weighted average
+    mu = []
+    weight = []
+    for i in range(config["split"]):
+        mu_i = np.median(segment_results[i]["mcmc_chain"], axis=0)[1]
+        err_i = segment_results[i]["mcmc_chain"].std(axis=0)[1]
+        w_i = 1 / err_i**2
+        mu.append(mu_i)
+        weight.append(w_i)
+    mu = np.array(mu)
+    weight = np.array(weight)
+
+    mu_tot = np.sum(weight * mu) / np.sum(weight)
+    err_tot = 1 / np.sqrt(np.sum(weight))
+    # TODO: Return this value?
+    print(f"mu = {np.round(mu_tot, 4)}±{np.round(err_tot, 4)}")
+
+    # TODO: Figure out better way to return RV information
     return segment_results, target_slices, template_slices
 
 
