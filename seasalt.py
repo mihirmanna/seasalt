@@ -196,6 +196,12 @@ def salt_rv(
     rebinned_wl = template_resampled.spectral_axis.value
     rebinned_flux = template_resampled.flux.value
 
+    # Flatten target and template spectra to improve CCF fitting
+    target_flat = flatten_spectrum(target_wl, target_flux, bkspace=config["bkspace"])
+    template_flat = flatten_spectrum(
+        rebinned_wl, rebinned_flux, bkspace=config["bkspace"]
+    )
+
     # Collect CCF results in loop over each wavelength segment
     segment_results = []
     target_slices = []
@@ -206,10 +212,8 @@ def salt_rv(
         wl_f = min_wl + (max_wl - min_wl) / config["split"] * (i + 1)
 
         # Slice + flatten spectra
-        target_slice = slice_and_flatten_spectrum(target_wl, target_flux, wl_i, wl_f)
-        template_slice = slice_and_flatten_spectrum(
-            rebinned_wl, rebinned_flux, wl_i, wl_f
-        )
+        target_slice = slice_spectrum(target_wl, target_flat, wl_i, wl_f)
+        template_slice = slice_spectrum(rebinned_wl, template_flat, wl_i, wl_f)
         target_slices.append(target_slice)
         template_slices.append(template_slice)
 
@@ -256,29 +260,41 @@ def query_gaia(DR3_id: int) -> dict[str, float]:
     return dict(selected_params)
 
 
-def slice_and_flatten_spectrum(
+def flatten_spectrum(
+    wavelength: np.ndarray,
+    flux: np.ndarray,
+    bkspace: int = DEFAULT_RV_CONFIG["bkspace"],
+) -> np.ndarray:
+    """
+     Flattens a spectrum via spline division.
+    :param wavelength: An array of wavelength values
+    :param flux: An array of flux values
+    :param bkspace: The break-point spacing used for the best-fit spline
+    :return: The flattened flux values
+    """
+
+    s = keplersplinev2(wavelength, flux, bkspace=bkspace)
+    return flux / s
+
+
+def slice_spectrum(
     wavelength: np.ndarray,
     flux: np.ndarray,
     min_wl: float,
     max_wl: float,
-    bkspace: int = config["bkspace"],
 ) -> tuple[np.ndarray, np.ndarray]:
     """
-    Slices a spectrum based on the given wavelength bounds and flattens the result via spline division.
+    Slices a spectrum based on the given wavelength bounds.
     :param wavelength: An array of wavelength values
     :param flux: An array of flux values
     :param min_wl: The lower bound of the slice
     :param max_wl: The upper bound of the slice
-    :param bkspace: The break-point spacing used for the best-fit spline
-    :return: The wavelength slice and the flattened spectrum
+    :return: The wavelength and flux slices
     """
-
-    s = keplersplinev2(wavelength, flux, bkspace=bkspace)
-    flat_flux = flux / s
 
     mask = (wavelength >= min_wl) & (wavelength <= max_wl)
     wl_slice = wavelength[mask]
-    flux_slice = flat_flux[mask]
+    flux_slice = flux[mask]
 
     return wl_slice, flux_slice
 
