@@ -259,7 +259,7 @@ def slice_and_flatten_spectrum(
     flux: np.ndarray,
     min_wl: float,
     max_wl: float,
-    bkspace: int = 15,
+    bkspace: int = config["bkspace"],
 ) -> tuple[np.ndarray, np.ndarray]:
     """
     Slices a spectrum based on the given wavelength bounds and flattens the result via spline division.
