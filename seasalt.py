@@ -20,6 +20,7 @@ DEFAULT_RV_CONFIG = {
     "rv_step": 0.05,
     "min_rv": -100,
     "max_rv": 100,
+    "use_gaia_coords": False,
     # Spectral flattening
     "bkspace": 15,
     # Gaussian fitting to CCF
@@ -154,12 +155,18 @@ def salt_rv(
         DR3_id = target_header["Object"].split()[2]
     print(f"Gaia DR3 {DR3_id}")
 
-    # Obtain Gaia database values and compute barycentric correction
-    gaia_record = query_gaia(int(DR3_id))
+    # Compute barycentric correction
+    gaia_record = query_gaia(DR3_id)
+    if config["use_gaia_coords"]:
+        ra = gaia_record["ra"]
+        dec = gaia_record["dec"]
+    else:
+        ra = (target_header["RA"] * u.hourangle).to(u.deg).value
+        dec = target_header["DEC"]
     bc_vel = bc.get_BC_vel(
         JDUTC=target_header["JD"],
-        ra=gaia_record["ra"],
-        dec=gaia_record["dec"],
+        ra=ra,
+        dec=dec,
         lat=target_header["SITELAT"],
         longi=target_header["SITELONG"],
         alt=target_header["SITEELEV"],
