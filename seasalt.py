@@ -129,8 +129,8 @@ def gaussian_fit(
 def salt_rv(
     target: fits.HDUList,
     template: fits.HDUList,
-    DR3_id: int = None,
-    config: dict = DEFAULT_RV_CONFIG,
+    DR3_id: int | None = None,
+    config: dict | None = None,
 ) -> float:
     """
     TODO: Doc string
@@ -140,6 +140,8 @@ def salt_rv(
     :param config:
     :return:
     """
+
+    config = config or DEFAULT_RV_CONFIG
 
     # These are used often enough that we unpack them here
     min_wl = config["min_wl"]
@@ -153,7 +155,7 @@ def salt_rv(
     print(f"Gaia DR3 {DR3_id}")
 
     # Obtain Gaia database values and compute barycentric correction
-    gaia_record = query_gaia(DR3_id)
+    gaia_record = query_gaia(int(DR3_id))
     bc_vel = bc.get_BC_vel(
         JDUTC=target_header["JD"],
         ra=gaia_record["ra"],
