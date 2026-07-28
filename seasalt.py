@@ -241,7 +241,7 @@ def salt_rv(
     weight = np.array(weight)
 
     mu_tot = np.sum(weight * mu) / np.sum(weight)
-    err_tot = 1 / np.sqrt(np.sum(weight))
+    err_tot = max(1 / np.sqrt(np.sum(weight)), np.std(mu))
     # TODO: Return this value?
     print(f"mu = {np.round(mu_tot, 4)}±{np.round(err_tot, 4)}")
 
