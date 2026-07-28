@@ -142,7 +142,7 @@ def salt_rv(
     :return:
     """
 
-    config = config or DEFAULT_RV_CONFIG
+    config = DEFAULT_RV_CONFIG | (config or {})
 
     # These are used often enough that we unpack them here
     min_wl = config["min_wl"]
