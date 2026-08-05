@@ -55,6 +55,7 @@ def gaussian_fit(
     y: np.ndarray,
     start_pos: list[float],
     jump_width: list[float] | float,
+    errs: np.ndarray,
     n_links: int = 50_000,
     n_burn_in: int = 10_000,
 ) -> np.ndarray:
@@ -89,7 +90,6 @@ def gaussian_fit(
     # MCMC parameters
     n_params = len(start_pos)
     chain = np.full((n_links, n_params), np.nan)
-    errs = np.ones_like(y) * 5e-4
 
     for i in range(n_links):
         if i == 0:
@@ -356,12 +356,17 @@ def compute_segment_rv(
     rv_slice = rv[mask]
     cc_slice = cc[mask] / cc.max()
 
+    # Estimate baseline noise value for MCMC fitting
+    baseline = cc[~mask] / cc.max()
+    ccf_noise = np.std(np.diff(baseline)) / np.sqrt(2)
+
     # Run the MCMC loop on this RV
     mcmc_chain = gaussian_fit(
         rv_slice,
         cc_slice,
         [0.005, rv_slice.mean(), rv_slice.std(), cc_slice.min()],
         config["jump_array"],
+        ccf_noise,
         n_links=config["n_links"],
         n_burn_in=config["n_burn_in"],
     )
