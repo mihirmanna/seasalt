@@ -5,6 +5,7 @@ import barycorrpy as bc
 import numpy as np
 from astropy.io import fits
 from astroquery.gaia import Gaia
+from dataclasses import dataclass
 from PyAstronomy import pyasl
 from specutils import Spectrum
 from specutils.manipulation import FluxConservingResampler
@@ -127,6 +128,15 @@ def gaussian_fit(
     return clipped_chain
 
 
+@dataclass
+class RVResult:
+    rv: float
+    err: float
+    segment_results: list[dict]
+    target_slices: list
+    template_slices: list
+
+
 def salt_rv(
     target: fits.HDUList,
     template: fits.HDUList,
@@ -242,11 +252,14 @@ def salt_rv(
 
     mu_tot = np.sum(weight * mu) / np.sum(weight)
     err_tot = max(1 / np.sqrt(np.sum(weight)), np.std(mu))
-    # TODO: Return this value?
-    print(f"mu = {np.round(mu_tot, 4)}±{np.round(err_tot, 4)}")
 
-    # TODO: Figure out better way to return RV information
-    return segment_results, target_slices, template_slices
+    return RVResult(
+        rv=mu_tot,
+        err=err_tot,
+        segment_results=segment_results,
+        target_slices=target_slices,
+        template_slices=template_slices,
+    )
 
 
 def query_gaia(DR3_id: int) -> dict[str, float]:
